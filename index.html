@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste de Reação - F1</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            user-select: none; /* Evita selecionar texto ao clicar rápido */
+            cursor: pointer;
+        }
+
+        h1 {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #e10600; /* Vermelho F1 */
+        }
+
+        .lights-container {
+            display: flex;
+            gap: 15px;
+            background-color: #000000;
+            padding: 20px 30px;
+            border-radius: 15px;
+            border: 2px solid #333;
+            margin: 40px 0;
+        }
+
+        .light {
+            width: 60px;
+            height: 60px;
+            background-color: #3a0000; /* Vermelho escuro (apagada) */
+            border-radius: 50%;
+            box-shadow: inset 0 0 10px #000;
+            transition: background-color 0.1s;
+        }
+
+        .light.on {
+            background-color: #ff0000; /* Vermelho brilhante (acesa) */
+            box-shadow: 0 0 20px #ff0000, inset 0 0 10px #ffaaaa;
+        }
+
+        #message {
+            font-size: 1.5rem;
+            font-weight: bold;
+            height: 30px;
+        }
+
+        .instructions {
+            margin-top: 50px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body onclick="handleClick()">
+
+    <h1>Teste de Largada</h1>
+    
+    <div class="lights-container">
+        <div class="light" id="light-0"></div>
+        <div class="light" id="light-1"></div>
+        <div class="light" id="light-2"></div>
+        <div class="light" id="light-3"></div>
+        <div class="light" id="light-4"></div>
+    </div>
+
+    <div id="message">Clique na tela para começar</div>
+
+    <div class="instructions">
+        Regras: Espere as 5 luzes acenderem. Quando elas apagarem, clique o mais rápido possível!<br>
+        Dica: Você pode clicar em qualquer lugar da tela.
+    </div>
+
+    <script>
+        const lights = [
+            document.getElementById('light-0'),
+            document.getElementById('light-1'),
+            document.getElementById('light-2'),
+            document.getElementById('light-3'),
+            document.getElementById('light-4')
+        ];
+        const messageDisplay = document.getElementById('message');
+
+        // Estados do jogo: 'idle' (parado), 'lighting' (acendendo), 'ready' (todas acesas), 'go' (apagaram, valendo!)
+        let state = 'idle'; 
+        let lightInterval;
+        let randomDelayTimeout;
+        let startTime;
+
+        function resetLights() {
+            lights.forEach(light => light.classList.remove('on'));
+        }
+
+        function handleClick() {
+            if (state === 'idle') {
+                startSequence();
+            } else if (state === 'lighting' || state === 'ready') {
+                falseStart();
+            } else if (state === 'go') {
+                finish();
+            }
+        }
+
+        function startSequence() {
+            state = 'lighting';
+            messageDisplay.innerText = 'Preparando...';
+            messageDisplay.style.color = '#ffffff';
+            resetLights();
+            
+            let currentLight = 0;
+            
+            // Acende uma luz por segundo
+            lightInterval = setInterval(() => {
+                lights[currentLight].classList.add('on');
+                currentLight++;
+                
+                if (currentLight === 5) {
+                    clearInterval(lightInterval);
+                    state = 'ready';
+                    
+                    // Define um tempo aleatório entre 0.2s e 3.0s para apagar as luzes
+                    const delay = Math.random() * 2800 + 200;
+                    
+                    randomDelayTimeout = setTimeout(() => {
+                        resetLights();
+                        startTime = performance.now(); // Marca o tempo exato com alta precisão
+                        state = 'go';
+                    }, delay);
+                }
+            }, 1000); // 1000ms = 1 segundo de intervalo entre cada luz
+        }
+
+        function falseStart() {
+            clearInterval(lightInterval);
+            clearTimeout(randomDelayTimeout);
+            resetLights();
+            messageDisplay.innerText = 'Queimou a largada! Clique para tentar de novo.';
+            messageDisplay.style.color = '#e10600';
+            state = 'idle';
+        }
+
+        function finish() {
+            // Calcula a diferença entre o clique e a hora que as luzes apagaram
+            const reactionTime = performance.now() - startTime;
+            messageDisplay.innerText = `Tempo de reação: ${Math.round(reactionTime)} ms!`;
+            messageDisplay.style.color = '#00ff00';
+            state = 'idle';
+        }
+    </script>
+</body>
+</html>
